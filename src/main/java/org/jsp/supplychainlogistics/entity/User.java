@@ -16,9 +16,10 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    @Column(name="role ", nullable = false)
     private String role;
-
+    
+    
 	public Integer getId() {
 		return id;
 	}

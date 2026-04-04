@@ -56,4 +56,29 @@ public class ShipmentController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+ // 4. POST API: Create a new shipment
+    // URL: POST http://localhost:8080/api/shipments
+    @PostMapping
+    public ResponseEntity<?> createShipment(@RequestBody Shipment shipmentRequest) {
+        try {
+            // We only need the product name from the frontend. 
+            // The backend handles the tracking number and status securely.
+            Shipment newShipment = shipmentService.createShipment(shipmentRequest.getProductName());
+            return ResponseEntity.ok(newShipment);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Failed to create shipment: " + e.getMessage());
+        }
+    }
+    
+ // GET API: Retrieve the audit trail for a specific shipment
+    // URL: GET http://localhost:8080/api/shipments/{id}/logs
+    @GetMapping("/{id}/logs")
+    public ResponseEntity<?> getShipmentHistory(@PathVariable long id) {
+        try {
+            // Assuming your ShipmentService has a method to fetch logs by shipment ID
+            return ResponseEntity.ok(shipmentService.getShipmentHistory(id));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Failed to retrieve history: " + e.getMessage());
+        }
+    }
 }

@@ -27,10 +27,14 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
 
         // 3. Translate your User into Spring Security's official User object
+     // THE UPGRADE: We wrap the database role into a Spring Security Authority
         return new org.springframework.security.core.userdetails.User(
-                user.getUsername(), 
-                user.getPassword(), 
-                new ArrayList<>()
+                user.getUsername(), // (Change to user.getEmail() if your DB uses emails)
+                user.getPassword(),
+                java.util.Collections.singletonList(
+                    new org.springframework.security.core.authority.SimpleGrantedAuthority(user.getRole())
+                )
         );
+        
     }
 }

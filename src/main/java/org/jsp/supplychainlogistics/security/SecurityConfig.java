@@ -30,12 +30,31 @@ public class SecurityConfig {
 
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
+//            .authorizeHttpRequests(auth -> auth
+//                // Allow preflight (CORS) requests
+//                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+//                .requestMatchers("/api/auth/login").permitAll()
+//                .anyRequest().authenticated()
+//            )
             .authorizeHttpRequests(auth -> auth
-                // Allow preflight (CORS) requests
-                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/login").permitAll()
-                .anyRequest().authenticated()
-            )
+                    // 1. Let the browser's preflight scouts through
+                    .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll() 
+                    
+                    // 2. Anyone can attempt to log in
+                    .requestMatchers("/api/auth/login").permitAll()
+                    
+                    // 3. ONLY Admins can create new shipments (POST)
+                    .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/shipments").hasRole("ADMIN")
+                    
+                    // 4. Admins and Workers can update shipments (PUT)
+                    .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/shipments/**").hasAnyRole("ADMIN", "WORKER")
+                    
+                    // 5. Anyone with a valid token can view shipments (GET)
+                    .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/shipments/**").permitAll()
+                    
+                    // Catch-all
+                    .anyRequest().authenticated()
+                )
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
